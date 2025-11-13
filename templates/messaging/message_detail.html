@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ chat_room.name }} - GCampus{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">{{ chat_room.name }}</h5>
+                    {% if chat_room.course %}
+                        <span class="badge bg-secondary">{{ chat_room.course.code }}</span>
+                    {% endif %}
+                </div>
+                <div class="card-body chat-messages" style="height: 400px; overflow-y: auto;">
+                    {% for message in messages %}
+                        <div class="message {% if message.sender == request.user %}sent{% else %}received{% endif %} mb-3">
+                            <div class="message-content">
+                                <div class="message-header d-flex justify-content-between align-items-center mb-1">
+                                    <small class="text-muted">{{ message.sender.get_full_name }}</small>
+                                    <small class="text-muted">{{ message.sent_at|date:"g:i A" }}</small>
+                                </div>
+                                <div class="message-body p-3 rounded {% if message.sender == request.user %}bg-primary text-white{% else %}bg-light{% endif %}">
+                                    {{ message.content|linebreaks }}
+                                    {% if message.file_attachment %}
+                                        <div class="mt-2">
+                                            <a href="{{ message.file_attachment.url }}" class="btn btn-sm {% if message.sender == request.user %}btn-light{% else %}btn-primary{% endif %}" target="_blank">
+                                                <i class="fas fa-paperclip me-1"></i>
+                                                Download Attachment
+                                            </a>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                {% if message.is_edited %}
+                                    <small class="text-muted">(edited)</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="text-center text-muted py-4">
+                            No messages yet
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="card-footer">
+                    <form method="post" enctype="multipart/form-data" action="{% url 'messaging:compose_message' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="recipient" value="{{ chat_room.recipient.id }}">
+                        <div class="input-group">
+                            <input type="text" name="content" class="form-control" placeholder="Type your message..." required>
+                            <label class="input-group-text" for="file_attachment">
+                                <i class="fas fa-paperclip"></i>
+                            </label>
+                            <input type="file" name="file_attachment" id="file_attachment" class="d-none">
+                            <button type="submit" class="btn btn-primary">Send</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+}
+
+.message {
+    max-width: 75%;
+}
+
+.message.sent {
+    align-self: flex-end;
+}
+
+.message.received {
+    align-self: flex-start;
+}
+
+.message-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.message.sent .message-header {
+    text-align: right;
+}
+</style>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Scroll to bottom of messages
+        var chatMessages = document.querySelector('.chat-messages');
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        // Auto-scroll on new messages
+        var messageForm = document.querySelector('form');
+        messageForm.addEventListener('submit', function() {
+            setTimeout(function() {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 100);
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}

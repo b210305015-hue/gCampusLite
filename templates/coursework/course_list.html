@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}My Courses{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>My Courses</h1>
+        {% if user.role == 'TEACHER' %}
+            <a href="{% url 'coursework:create_course' %}" class="btn btn-primary">Create Course</a>
+        {% endif %}
+    </div>
+
+    {% if courses %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for course in courses %}
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ course.name }}</h5>
+                            <p class="card-text">{{ course.description|truncatewords:30 }}</p>
+                            {% if user.role == 'TEACHER' %}
+                                <p class="card-text"><small class="text-muted">{{ course.students.count }} students enrolled</small></p>
+                            {% else %}
+                                <p class="card-text"><small class="text-muted">Teacher: {{ course.teacher.get_full_name }}</small></p>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{% url 'coursework:course_detail' course.id %}" class="btn btn-primary">View Course</a>
+                            {% if user == course.teacher %}
+                                <a href="{% url 'coursework:edit_course' course.id %}" class="btn btn-outline-primary">Edit</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if courses.has_other_pages %}
+            <nav aria-label="Course navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if courses.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ courses.previous_page_number }}">&laquo; Previous</a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in courses.paginator.page_range %}
+                        {% if courses.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if courses.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ courses.next_page_number }}">Next &raquo;</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="alert alert-info">
+            {% if user.role == 'TEACHER' %}
+                You haven't created any courses yet.
+            {% else %}
+                You haven't enrolled in any courses yet.
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

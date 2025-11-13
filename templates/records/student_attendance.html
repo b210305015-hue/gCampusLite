@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.name }} - My Attendance{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'records:attendance_list' %}">Attendance</a></li>
+            <li class="breadcrumb-item active">{{ course.name }}</li>
+        </ol>
+    </nav>
+
+    <h1 class="mb-4">{{ course.name }} - My Attendance</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in records %}
+                                    {% with entry=record.entries.first %}
+                                        <tr>
+                                            <td>{{ record.date }}</td>
+                                            <td>
+                                                <span class="badge {% if entry.status == 'PRESENT' %}bg-success{% elif entry.status == 'ABSENT' %}bg-danger{% elif entry.status == 'LATE' %}bg-warning{% else %}bg-info{% endif %}">
+                                                    {{ entry.get_status_display }}
+                                                </span>
+                                            </td>
+                                            <td>{{ entry.remarks|default:"-" }}</td>
+                                        </tr>
+                                    {% endwith %}
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="3" class="text-center">No attendance records found.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if records.has_other_pages %}
+                        <nav aria-label="Attendance record navigation" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                {% if records.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ records.previous_page_number }}">&laquo; Previous</a>
+                                    </li>
+                                {% endif %}
+
+                                {% for num in records.paginator.page_range %}
+                                    <li class="page-item {% if records.number == num %}active{% endif %}">
+                                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                    </li>
+                                {% endfor %}
+
+                                {% if records.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ records.next_page_number }}">Next &raquo;</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Attendance Statistics -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title h5 mb-0">Attendance Statistics</h3>
+                </div>
+                <div class="card-body">
+                    {% with stats=records.get_student_stats %}
+                        <div class="mb-3">
+                            <h6>Attendance Rate</h6>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: {{ stats.attendance_rate }}%">
+                                    {{ stats.attendance_rate }}%
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Present
+                                <span class="badge bg-success rounded-pill">{{ stats.present_count }}</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Absent
+                                <span class="badge bg-danger rounded-pill">{{ stats.absent_count }}</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Late
+                                <span class="badge bg-warning rounded-pill">{{ stats.late_count }}</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Excused
+                                <span class="badge bg-info rounded-pill">{{ stats.excused_count }}</span>
+                            </div>
+                        </div>
+                    {% endwith %}
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title h5 mb-0">Quick Links</h3>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'records:create_leave_request' %}" class="btn btn-primary d-block mb-2">Submit Leave Request</a>
+                    <a href="{% url 'records:leave_request_list' %}" class="btn btn-outline-primary d-block">View Leave Requests</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

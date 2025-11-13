@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - GCampus{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col">
+            <h2>Welcome, {{ user.get_full_name }}!</h2>
+            <p class="text-muted">{{ user.get_role_display }} Dashboard</p>
+        </div>
+    </div>
+
+    {% if user.role == 'STUDENT' %}
+        <!-- Student Dashboard -->
+        <div class="row g-4">
+            <!-- Quick Stats -->
+            <div class="col-md-3">
+                <div class="card stats-card primary">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2">Courses</h6>
+                        <h3 class="card-title">{{ courses.count }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card success">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2">Attendance</h6>
+                        <h3 class="card-title">95%</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card warning">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2">Assignments</h6>
+                        <h3 class="card-title">5 Due</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card danger">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2">Average Grade</h6>
+                        <h3 class="card-title">B+</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enrolled Courses -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Your Courses</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if courses %}
+                            <div class="row g-4">
+                                {% for course in courses %}
+                                    <div class="col-md-6">
+                                        <div class="card course-card h-100">
+                                            <div class="card-body">
+                                                <h5 class="card-title">{{ course.name }}</h5>
+                                                <h6 class="card-subtitle mb-2 text-muted">{{ course.code }}</h6>
+                                                <p class="card-text">{{ course.description|truncatewords:20 }}</p>
+                                                <a href="{% url 'coursework:course_detail' course.slug %}" class="btn btn-primary">View Course</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">You are not enrolled in any courses yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Assignments -->
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Upcoming Assignments</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if assignments %}
+                            <div class="list-group list-group-flush">
+                                {% for assignment in assignments %}
+                                    <a href="#" class="list-group-item list-group-item-action">
+                                        <div class="d-flex w-100 justify-content-between">
+                                            <h6 class="mb-1">{{ assignment.title }}</h6>
+                                            <small class="text-muted">Due {{ assignment.due_date|date:"M d" }}</small>
+                                        </div>
+                                        <p class="mb-1">{{ assignment.course.code }}</p>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No upcoming assignments.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% elif user.role == 'TEACHER' %}
+        <!-- Teacher Dashboard -->
+        <div class="row g-4">
+            <!-- Quick Stats -->
+            <div class="col-md-3">
+                <div class="card stats-card primary">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2">Courses</h6>
+                        <h3 class="card-title">{{ courses.count }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card success">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2">Students</h6>
+                        <h3 class="card-title">{{ students|length }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card warning">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2">Pending</h6>
+                        <h3 class="card-title">{{ pending_assignments|length }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card danger">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2">Today's Classes</h6>
+                        <h3 class="card-title">{{ upcoming_classes|length }}</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teaching Courses -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Your Teaching Courses</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if courses %}
+                            <div class="row g-4">
+                                {% for course in courses %}
+                                    <div class="col-md-6">
+                                        <div class="card course-card h-100">
+                                            <div class="card-body">
+                                                <h5 class="card-title">{{ course.name }}</h5>
+                                                <h6 class="card-subtitle mb-2 text-muted">{{ course.code }}</h6>
+                                                <p class="card-text">{{ course.description|truncatewords:20 }}</p>
+                                                <div class="d-grid gap-2">
+                                                    <a href="{% url 'coursework:course_detail' course.slug %}" class="btn btn-primary">Manage Course</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">You are not teaching any courses yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Recent Activity</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            {% for activity in recent_activities %}
+                                <div class="timeline-item">
+                                    <div class="timeline-date">{{ activity.date|date:"M d" }}</div>
+                                    <div class="timeline-content">
+                                        <h6>{{ activity.title }}</h6>
+                                        <p>{{ activity.description }}</p>
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <p class="text-muted">No recent activity.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% elif user.role == 'PARENT' %}
+        <!-- Parent Dashboard -->
+        <div class="row g-4">
+            <!-- Children Overview -->
+            {% for child in children %}
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                {% if child.user.profile_picture %}
+                                    <img src="{{ child.user.profile_picture.url }}" alt="{{ child.user.get_full_name }}" class="rounded-circle me-3" style="width: 50px; height: 50px;">
+                                {% else %}
+                                    <i class="fas fa-user-circle fa-3x me-3 text-muted"></i>
+                                {% endif %}
+                                <div>
+                                    <h5 class="card-title mb-0">{{ child.user.get_full_name }}</h5>
+                                    <p class="text-muted mb-0">Grade {{ child.grade_level }}</p>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <div class="stat-item">
+                                        <h6 class="stat-label">Attendance</h6>
+                                        <p class="stat-value">95%</p>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="stat-item">
+                                        <h6 class="stat-label">GPA</h6>
+                                        <p class="stat-value">3.8</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-grid gap-2 mt-3">
+                                <a href="#" class="btn btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col">
+                    <div class="alert alert-info">
+                        No children are currently linked to your account. Please contact the school administration.
+                    </div>
+                </div>
+            {% endfor %}
+
+            <!-- Recent Updates -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Recent Updates</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_updates %}
+                            <div class="list-group list-group-flush">
+                                {% for update in recent_updates %}
+                                    <div class="list-group-item">
+                                        <div class="d-flex w-100 justify-content-between">
+                                            <h6 class="mb-1">{{ update.title }}</h6>
+                                            <small class="text-muted">{{ update.date|date:"M d" }}</small>
+                                        </div>
+                                        <p class="mb-1">{{ update.description }}</p>
+                                        <small>{{ update.child.get_full_name }}</small>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No recent updates.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages from Teachers -->
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Messages from Teachers</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if teacher_messages %}
+                            <div class="list-group list-group-flush">
+                                {% for message in teacher_messages %}
+                                    <a href="#" class="list-group-item list-group-item-action">
+                                        <div class="d-flex w-100 justify-content-between">
+                                            <h6 class="mb-1">{{ message.sender.get_full_name }}</h6>
+                                            <small class="text-muted">{{ message.sent_at|date:"M d" }}</small>
+                                        </div>
+                                        <p class="mb-1">{{ message.content|truncatechars:50 }}</p>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No messages from teachers.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

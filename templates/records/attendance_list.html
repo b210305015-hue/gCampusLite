@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Attendance Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Attendance Management</h1>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for course in courses %}
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ course.name }}</h5>
+                        {% if user.role == 'TEACHER' %}
+                            <p class="card-text">{{ course.students.count }} students enrolled</p>
+                        {% else %}
+                            <p class="card-text">Teacher: {{ course.teacher.get_full_name }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{% url 'records:course_attendance' course.id %}" class="btn btn-primary">View Attendance</a>
+                        {% if user.role == 'TEACHER' %}
+                            <a href="{% url 'records:take_attendance' course.id %}" class="btn btn-outline-primary">Take Attendance</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    {% if user.role == 'TEACHER' %}
+                        You are not teaching any courses.
+                    {% else %}
+                        You are not enrolled in any courses.
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if user.role == 'STUDENT' %}
+        <div class="mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4">Leave Requests</h2>
+                <a href="{% url 'records:create_leave_request' %}" class="btn btn-primary">Submit Leave Request</a>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <a href="{% url 'records:leave_request_list' %}" class="btn btn-outline-primary">View Leave Requests</a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load message_extras %}
+
+{% block title %}Messages - GCampus{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Messages</h2>
+                <a href="{% url 'messaging:compose_message' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>New Message
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="list-group list-group-flush">
+                    {% for room in chat_rooms %}
+                        <a href="{% url 'messaging:message_detail' room.id %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ room.name }}</h6>
+                                    {% with last_message=room.messages.first %}
+                                        {% if last_message %}
+                                            <p class="mb-1 text-muted">
+                                                <small>{{ last_message.sender.get_full_name }}: {{ last_message.content|truncatechars:50 }}</small>
+                                            </p>
+                                        {% endif %}
+                                    {% endwith %}
+                                </div>
+                                <div class="text-end">
+                                    {% with unread=unread_counts|get_item:room.id %}
+                                        {% if unread > 0 %}
+                                            <span class="badge bg-primary rounded-pill">{{ unread }}</span>
+                                        {% endif %}
+                                    {% endwith %}
+                                    <br>
+                                    <small class="text-muted">
+                                        {% if room.last_message_time %}
+                                            {{ room.last_message_time|timesince }} ago
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </a>
+                    {% empty %}
+                        <div class="list-group-item text-center py-4">
+                            <p class="text-muted mb-0">No messages yet</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

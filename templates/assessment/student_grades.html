@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Grades - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                {% if user.is_student %}
+                    My Grades - {{ course.title }}
+                {% else %}
+                    Student Grades - {{ course.title }}
+                {% endif %}
+            </h3>
+        </div>
+        <div class="card-body">
+            {% if grades %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                {% if not user.is_student %}
+                                    <th>Student</th>
+                                {% endif %}
+                                <th>Assessment</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Marks</th>
+                                <th>Weight</th>
+                                <th>Percentage</th>
+                                {% if user.is_student %}
+                                    <th>Feedback</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for grade in grades %}
+                            <tr>
+                                {% if not user.is_student %}
+                                    <td>{{ grade.student.get_full_name }}</td>
+                                {% endif %}
+                                <td>{{ grade.assessment.title }}</td>
+                                <td>{{ grade.assessment.get_assessment_type_display }}</td>
+                                <td>{{ grade.assessment.date|date:"M d, Y" }}</td>
+                                <td>{{ grade.marks_obtained }} / {{ grade.assessment.total_marks }}</td>
+                                <td>{{ grade.assessment.weight_percentage }}%</td>
+                                <td>
+                                    {% widthratio grade.marks_obtained grade.assessment.total_marks 100 %}%
+                                </td>
+                                {% if user.is_student %}
+                                    <td>{{ grade.feedback|default:"-" }}</td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if course_grade %}
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h4 class="card-title">Final Grade</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h5>Letter Grade: {{ course_grade.final_grade }}</h5>
+                            </div>
+                            <div class="col-md-4">
+                                <h5>GPA Points: {{ course_grade.gpa_points }}</h5>
+                            </div>
+                            {% if course_grade.remarks %}
+                            <div class="col-md-4">
+                                <h5>Remarks: {{ course_grade.remarks }}</h5>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info">
+                    No grades available for this course yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register - GCampus{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h2 class="card-title text-center mb-4">Join GCampus</h2>
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-user-graduate fa-3x mb-3 text-primary"></i>
+                                    <h5 class="card-title">Student</h5>
+                                    <p class="card-text">Access courses, submit assignments, and track your progress.</p>
+                                    <a href="{% url 'accounts:student_signup' %}" class="btn btn-primary">Register as Student</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-chalkboard-teacher fa-3x mb-3 text-success"></i>
+                                    <h5 class="card-title">Teacher</h5>
+                                    <p class="card-text">Create courses, manage assignments, and track student performance.</p>
+                                    <a href="{% url 'accounts:teacher_signup' %}" class="btn btn-success">Register as Teacher</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-user-friends fa-3x mb-3 text-warning"></i>
+                                    <h5 class="card-title">Parent</h5>
+                                    <p class="card-text">Monitor your child's progress and communicate with teachers.</p>
+                                    <a href="{% url 'accounts:parent_signup' %}" class="btn btn-warning">Register as Parent</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <p>Already have an account? <a href="{% url 'accounts:login' %}" class="text-primary">Login here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

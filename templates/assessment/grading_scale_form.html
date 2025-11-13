@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Grading Scale{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Manage Grading Scale</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {{ formset.management_form }}
+                
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Grade</th>
+                                <th>Min %</th>
+                                <th>Max %</th>
+                                <th>GPA Points</th>
+                                <th>Description</th>
+                                <th>Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for form in formset %}
+                            <tr>
+                                <td>
+                                    {{ form.grade }}
+                                    {% if form.grade.errors %}
+                                        <div class="alert alert-danger mt-1">
+                                            {{ form.grade.errors }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ form.min_percentage }}
+                                    {% if form.min_percentage.errors %}
+                                        <div class="alert alert-danger mt-1">
+                                            {{ form.min_percentage.errors }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ form.max_percentage }}
+                                    {% if form.max_percentage.errors %}
+                                        <div class="alert alert-danger mt-1">
+                                            {{ form.max_percentage.errors }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ form.gpa_points }}
+                                    {% if form.gpa_points.errors %}
+                                        <div class="alert alert-danger mt-1">
+                                            {{ form.gpa_points.errors }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ form.description }}
+                                    {% if form.description.errors %}
+                                        <div class="alert alert-danger mt-1">
+                                            {{ form.description.errors }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ form.DELETE }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const addRow = document.querySelector('.add-row');
+        if (addRow) {
+            addRow.classList.add('btn', 'btn-success', 'mt-2');
+            addRow.innerHTML = '<i class="fas fa-plus"></i> Add Grade Level';
+        }
+    });
+</script>
+{% endblock %}

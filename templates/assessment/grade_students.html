@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Grade Students - {{ assessment.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Grade Students: {{ assessment.title }}</h3>
+            <div class="text-muted">
+                Course: {{ assessment.course.title }} | 
+                Total Marks: {{ assessment.total_marks }} | 
+                Weight: {{ assessment.weight_percentage }}%
+            </div>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {{ formset.management_form }}
+                
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Marks</th>
+                                <th>Feedback</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for form in formset %}
+                            <tr>
+                                <td>
+                                    {{ form.instance.student.get_full_name }}
+                                    {% for hidden in form.hidden_fields %}
+                                        {{ hidden }}
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    <div class="input-group">
+                                        {{ form.marks_obtained }}
+                                        <span class="input-group-text">/ {{ assessment.total_marks }}</span>
+                                    </div>
+                                    {% if form.marks_obtained.errors %}
+                                    <div class="alert alert-danger mt-1">
+                                        {{ form.marks_obtained.errors }}
+                                    </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ form.feedback }}
+                                    {% if form.feedback.errors %}
+                                    <div class="alert alert-danger mt-1">
+                                        {{ form.feedback.errors }}
+                                    </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between mt-3">
+                    <a href="{% url 'assessment:assessment_list' assessment.course.id %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Save Grades
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .input-group {
+        width: 150px;
+    }
+    textarea {
+        width: 100%;
+        resize: vertical;
+    }
+</style>
+{% endblock %}

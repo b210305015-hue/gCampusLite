@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+    {% if user_type == 'student' %}
+        Student Registration
+    {% elif user_type == 'teacher' %}
+        Teacher Registration
+    {% else %}
+        Parent Registration
+    {% endif %}
+    - GCampus
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h2 class="card-title text-center mb-4">
+                        {% if user_type == 'student' %}
+                            Student Registration
+                        {% elif user_type == 'teacher' %}
+                            Teacher Registration
+                        {% else %}
+                            Parent Registration
+                        {% endif %}
+                    </h2>
+                    <form method="post" novalidate enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Register</button>
+                        </div>
+                    </form>
+                    <div class="text-center mt-4">
+                        <p>Already have an account? <a href="{% url 'accounts:login' %}" class="text-primary">Login here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

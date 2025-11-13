@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Add Course Material{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'coursework:course_list' %}">Courses</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'coursework:course_detail' course.id %}">{{ course.name }}</a></li>
+            <li class="breadcrumb-item active">Add Material</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title mb-0">Add Course Material</h2>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> You can provide either a file to upload or a URL to external content.
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'coursework:course_detail' course.id %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Add Material</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Show/hide file and URL fields based on selection
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileField = document.getElementById('id_file').closest('.form-group');
+        const urlField = document.getElementById('id_url').closest('.form-group');
+
+        document.getElementById('id_file').addEventListener('change', function() {
+            if (this.files.length > 0) {
+                urlField.style.opacity = '0.5';
+                document.getElementById('id_url').value = '';
+            } else {
+                urlField.style.opacity = '1';
+            }
+        });
+
+        document.getElementById('id_url').addEventListener('input', function() {
+            if (this.value) {
+                fileField.style.opacity = '0.5';
+                document.getElementById('id_file').value = '';
+            } else {
+                fileField.style.opacity = '1';
+            }
+        });
+    });
+</script>
+{% endblock %}

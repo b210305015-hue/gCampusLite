@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Take Attendance - {{ course.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'records:attendance_list' %}">Attendance</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'records:course_attendance' course.id %}">{{ course.name }}</a></li>
+            <li class="breadcrumb-item active">Take Attendance</li>
+        </ol>
+    </nav>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title mb-0">Take Attendance - {{ course.name }}</h2>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {{ record_form|crispy }}
+
+                <div class="table-responsive mt-4">
+                    {{ formset.management_form }}
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for form, student in formset|zip:students %}
+                                <tr>
+                                    <td>{{ student.get_full_name }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            {% for radio in form.status %}
+                                                <div class="form-check form-check-inline">
+                                                    {{ radio }}
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+                                    <td>{{ form.remarks }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="text-end mt-4">
+                    <a href="{% url 'records:course_attendance' course.id %}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save Attendance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add keyboard shortcuts for attendance status
+    document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('keydown', function(e) {
+            if (document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text') {
+                return; // Don't capture shortcuts when typing in text fields
+            }
+
+            const key = e.key.toLowerCase();
+            if (['p', 'a', 'l', 'e'].includes(key)) {
+                const row = document.activeElement.closest('tr') || document.querySelector('tbody tr');
+                if (row) {
+                    const statusInputs = row.querySelectorAll('input[type="radio"]');
+                    switch(key) {
+                        case 'p': statusInputs[0].checked = true; break; // Present
+                        case 'a': statusInputs[1].checked = true; break; // Absent
+                        case 'l': statusInputs[2].checked = true; break; // Late
+                        case 'e': statusInputs[3].checked = true; break; // Excused
+                    }
+                    const nextRow = row.nextElementSibling;
+                    if (nextRow) {
+                        nextRow.querySelector('input[type="radio"]').focus();
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

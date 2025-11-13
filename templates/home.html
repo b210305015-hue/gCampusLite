@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GCampus - Remote Learning & Campus Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Hero Section -->
+    <div class="bg-primary text-white py-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="display-4 fw-bold mb-4">Welcome to GCampus</h1>
+                    <p class="lead mb-4">Transform your learning experience with our comprehensive remote learning and campus management system.</p>
+                    {% if not user.is_authenticated %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                            <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg px-4 me-md-2">Get Started</a>
+                            <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-lg px-4">Login</a>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'accounts:dashboard' %}" class="btn btn-light btn-lg px-4">Go to Dashboard</a>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 text-center">
+                    <i class="fas fa-graduation-cap fa-10x text-light"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="container py-5">
+        <h2 class="text-center mb-5">Why Choose GCampus?</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-laptop-code fa-3x text-primary mb-3"></i>
+                        <h4 class="card-title">Remote Learning</h4>
+                        <p class="card-text">Access course materials, attend virtual classes, and collaborate with classmates from anywhere.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                        <h4 class="card-title">Track Progress</h4>
+                        <p class="card-text">Monitor academic performance, attendance, and learning progress with detailed analytics.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-comments fa-3x text-warning mb-3"></i>
+                        <h4 class="card-title">Stay Connected</h4>
+                        <p class="card-text">Communicate easily with teachers, students, and parents through our messaging system.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- For Students Section -->
+    <div class="bg-light py-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2>For Students</h2>
+                    <ul class="list-unstyled">
+                        <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Access study materials anytime</li>
+                        <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Submit assignments online</li>
+                        <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Track your grades and progress</li>
+                        <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Collaborate with classmates</li>
+                    </ul>
+                    <a href="{% url 'accounts:student_signup' %}" class="btn btn-primary">Join as Student</a>
+                </div>
+                <div class="col-md-6 text-center">
+                    <i class="fas fa-users fa-10x text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- For Teachers Section -->
+    <div class="py-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 order-md-2">
+                    <h2>For Teachers</h2>
+                    <ul class="list-unstyled">
+                        <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Create and manage courses</li>
+                        <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Track student attendance</li>
+                        <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Grade assignments and exams</li>
+                        <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Communicate with parents</li>
+                    </ul>
+                    <a href="{% url 'accounts:teacher_signup' %}" class="btn btn-primary">Join as Teacher</a>
+                </div>
+                <div class="col-md-6 order-md-1 text-center">
+                    <i class="fas fa-chalkboard-teacher fa-10x text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- For Parents Section -->
+    <div class="bg-light py-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2>For Parents</h2>
+                    <ul class="list-unstyled">
+                        <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Monitor your child's progress</li>
+                        <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> View attendance records</li>
+                        <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Access performance reports</li>
+                        <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Communicate with teachers</li>
+                    </ul>
+                    <a href="{% url 'accounts:parent_signup' %}" class="btn btn-primary">Join as Parent</a>
+                </div>
+                <div class="col-md-6 text-center">
+                    <i class="fas fa-house-user fa-10x text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="bg-primary text-white text-center py-5">
+        <div class="container">
+            <h2 class="mb-4">Ready to Get Started?</h2>
+            <p class="lead mb-4">Join GCampus today and experience the future of education.</p>
+            {% if not user.is_authenticated %}
+                <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg">Create Your Account</a>
+            {% else %}
+                <a href="{% url 'accounts:dashboard' %}" class="btn btn-light btn-lg">Go to Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

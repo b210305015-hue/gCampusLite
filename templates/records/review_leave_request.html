@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Review Leave Request{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'records:leave_request_list' %}">Leave Requests</a></li>
+            <li class="breadcrumb-item active">Review Request</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title mb-0">Review Leave Request</h2>
+                </div>
+                <div class="card-body">
+                    <!-- Request Details -->
+                    <div class="mb-4">
+                        <h3 class="h5">Request Details</h3>
+                        <dl class="row">
+                            <dt class="col-sm-3">Student:</dt>
+                            <dd class="col-sm-9">{{ leave_request.student.get_full_name }}</dd>
+
+                            <dt class="col-sm-3">Start Date:</dt>
+                            <dd class="col-sm-9">{{ leave_request.start_date }}</dd>
+
+                            <dt class="col-sm-3">End Date:</dt>
+                            <dd class="col-sm-9">{{ leave_request.end_date }}</dd>
+
+                            <dt class="col-sm-3">Reason:</dt>
+                            <dd class="col-sm-9">{{ leave_request.reason }}</dd>
+
+                            {% if leave_request.attachment %}
+                                <dt class="col-sm-3">Attachment:</dt>
+                                <dd class="col-sm-9">
+                                    <a href="{{ leave_request.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download"></i> Download Attachment
+                                    </a>
+                                </dd>
+                            {% endif %}
+                        </dl>
+                    </div>
+
+                    <!-- Review Form -->
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="comments" class="form-label">Review Comments</label>
+                            <textarea name="comments" id="comments" class="form-control" rows="4"></textarea>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'records:leave_request_list' %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" name="action" value="reject" class="btn btn-danger">Reject</button>
+                            <button type="submit" name="action" value="approve" class="btn btn-success">Approve</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

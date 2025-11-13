@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% load coursework_extras %}
+
+{% block title %}{{ course.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'coursework:course_list' %}">Courses</a></li>
+            <li class="breadcrumb-item active">{{ course.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Course Information -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h1 class="card-title">{{ course.name }}</h1>
+                        {% if user == course.teacher %}
+                            <a href="{% url 'coursework:edit_course' course.id %}" class="btn btn-outline-primary">Edit Course</a>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted">{{ course.description }}</p>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Start Date:</strong> {{ course.start_date }}</p>
+                            <p><strong>End Date:</strong> {{ course.end_date }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Teacher:</strong> {{ course.teacher.get_full_name }}</p>
+                            <p><strong>Students Enrolled:</strong> {{ course.students.count }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Course Materials -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">Course Materials</h2>
+                    {% if user == course.teacher %}
+                        <a href="{% url 'coursework:add_material' course.id %}" class="btn btn-sm btn-primary">Add Material</a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if materials %}
+                        <div class="list-group list-group-flush">
+                            {% for material in materials %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h5 class="mb-1">{{ material.title }}</h5>
+                                            <p class="mb-1">{{ material.description }}</p>
+                                            {% if material.file %}
+                                                <a href="{{ material.file.url }}" class="btn btn-sm btn-outline-primary" target="_blank">Download File</a>
+                                            {% endif %}
+                                            {% if material.url %}
+                                                <a href="{{ material.url }}" class="btn btn-sm btn-outline-primary" target="_blank">Visit Link</a>
+                                            {% endif %}
+                                        </div>
+                                        <small class="text-muted">Added {{ material.created_at|date }}</small>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No materials available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Assignments -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">Assignments</h2>
+                    {% if user == course.teacher %}
+                        <a href="{% url 'coursework:create_assignment' course.id %}" class="btn btn-sm btn-primary">Create Assignment</a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if assignments %}
+                        <div class="list-group list-group-flush">
+                            {% for assignment in assignments %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h5 class="mb-1">{{ assignment.title }}</h5>
+                                            <p class="mb-1">{{ assignment.description }}</p>
+                                            <p class="mb-0">
+                                                <small class="text-muted">
+                                                    Due: {{ assignment.due_date }} | Points: {{ assignment.total_points }}
+                                                </small>
+                                            </p>
+                                            {% if user.role == 'STUDENT' %}
+                                                {% with user_submission=submissions|filter_submission:assignment %}
+                                                    {% if user_submission %}
+                                                        <span class="badge bg-success">Submitted</span>
+                                                    {% else %}
+                                                        <a href="{% url 'coursework:submit_assignment' assignment.id %}" class="btn btn-sm btn-primary mt-2">Submit</a>
+                                                    {% endif %}
+                                                {% endwith %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No assignments available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            {% if user.role == 'TEACHER' %}
+                <!-- Student List -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="h5 mb-0">Enrolled Students</h3>
+                    </div>
+                    <div class="card-body">
+                        {% if course.students.exists %}
+                            <div class="list-group list-group-flush">
+                                {% for student in course.students.all %}
+                                    <div class="list-group-item">
+                                        <div class="d-flex align-items-center">
+                                            {% if student.profile_picture %}
+                                                <img src="{{ student.profile_picture.url }}" alt="{{ student.get_full_name }}" class="rounded-circle me-2" width="32" height="32">
+                                            {% else %}
+                                                <i class="fas fa-user-circle fa-2x me-2 text-muted"></i>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-0">{{ student.get_full_name }}</h6>
+                                                <small class="text-muted">{{ student.email }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No students enrolled yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Course Progress (for students) -->
+            {% if user.role == 'STUDENT' %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="h5 mb-0">Your Progress</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Assignment Progress -->
+                        <h6>Assignments</h6>
+                        <div class="progress mb-3">
+                            {% with completed=submissions|completed_assignments:assignments %}
+                            <div class="progress-bar" role="progressbar" style="width: {{ completed }}%">
+                                {{ completed }}%
+                            </div>
+                            {% endwith %}
+                        </div>
+                        <p class="small text-muted">
+                            {{ submissions.count }} of {{ assignments.count }} assignments completed
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add any course-specific JavaScript here
+</script>
+{% endblock %}

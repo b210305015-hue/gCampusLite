@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Grading Dashboard - GCampus{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2>Grading Dashboard</h2>
+            <p class="text-muted">Manage your course assessments and grades</p>
+        </div>
+    </div>
+
+    {% if courses_data %}
+        <div class="row g-4">
+            {% for course_data in courses_data %}
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">{{ course_data.course.name }}</h5>
+                            <span class="badge bg-primary">{{ course_data.course.code }}</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <div class="stat-item">
+                                        <h6 class="stat-label">Students</h6>
+                                        <p class="stat-value">{{ course_data.total_students }}</p>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="stat-item">
+                                        <h6 class="stat-label">Assessments</h6>
+                                        <p class="stat-value">{{ course_data.assessment_count }}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if course_data.needs_grading > 0 %}
+                                <div class="alert alert-warning mt-3">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    {{ course_data.needs_grading }} assessment{{ course_data.needs_grading|pluralize }} need{{ course_data.needs_grading|pluralize:"s," }} grading
+                                </div>
+                            {% endif %}
+
+                            <div class="d-grid gap-2 mt-3">
+                                <a href="{% url 'assessment:assessment_list' course_data.course.id %}" class="btn btn-primary">
+                                    <i class="fas fa-list me-2"></i>
+                                    View Assessments
+                                </a>
+                                <a href="{% url 'assessment:course_grades' course_data.course.id %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    View Grades
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            You are not teaching any courses at the moment.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

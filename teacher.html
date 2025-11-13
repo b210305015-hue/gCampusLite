@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Teacher Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Welcome, Teacher!</h1>
+    <p style="font-style: italic; color: #555; margin-bottom: 25px;">
+  Empowering learning through connection and creativity 🌟
+</p>
+
+
+    <h2>📝 Grade Book</h2>
+    <form>
+      <input type="text" placeholder="Student Name"><br><br>
+      <input type="text" placeholder="Subject"><br><br>
+      <input type="text" placeholder="Grade"><br><br>
+      <button type="submit">Add Grade</button>
+    </form>
+
+    <h2>📅 Attendance Tracker</h2>
+    <form>
+      <input type="text" placeholder="Student Name"><br><br>
+      <select>
+        <option>Present</option>
+        <option>Absent</option>
+        <option>Late</option>
+      </select><br><br>
+      <button type="submit">Mark Attendance</button>
+    </form>
+
+    <h2>📚 Class Notes</h2>
+    <textarea rows="4" cols="40" placeholder="Write class notes here..."></textarea><br>
+    <button>Save Notes</button>
+
+    <h2>📖 Lesson Plan</h2>
+    <textarea rows="4" cols="40" placeholder="Outline your lesson plan..."></textarea><br>
+    <button>Save Plan</button>
+
+    <h2>📥 Student Messages</h2>
+    <a href="messages.html" class="btn">Message from Student</a>
+
+    <h2>💬 Message Students</h2>
+<button id="toggleTeacherMsgBtn" class="btn">💬 Message Students</button>
+
+<div id="teacherMessageSection" style="display: none; margin-top: 15px;">
+  <form id="teacherMessageForm">
+    <textarea id="teacherMessageBox" placeholder="Type your message here..." rows="4" cols="40"></textarea><br>
+    <button type="submit">Send</button>
+  </form>
+</div>
+
+<h2>📤 Upload Assignment</h2>
+<form id="assignmentForm">
+  <input type="text" id="assignmentText" placeholder="Enter assignment details..." required><br><br>
+  <button type="submit">Upload</button>
+</form>
+
+
+<h2>📥 Student Messages</h2>
+<div id="studentMessagesDisplay">
+  <p>Loading messages...</p>
+</div>
+
+
+    <br>
+    <a href="index.html" class="btn">🔙 Back to Home</a>
+    <br><br>
+    <button id="logoutBtn" class="btn">🚪 Log Out</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
